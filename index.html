@@ -806,6 +806,55 @@
     /* ==========================================================
        CONTACT (terminal)
        ========================================================== */
+    .traj-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .skin-card {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #0d0d0d 0%, #080808 100%);
+      overflow: hidden;
+    }
+    .skin-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .skin-card-head .file-name { color: var(--ink-dim); text-transform: none; letter-spacing: 0; }
+    .skin-card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .skin-canvas {
+      width: 100%;
+      max-width: 260px;
+      height: 320px;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      background: #050505;
+      border: 1px solid var(--line);
+    }
+    .skin-canvas:active { cursor: grabbing; }
+    .skin-hint {
+      margin: 0;
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+      text-transform: lowercase;
+    }
     .traj-note {
       border: 1px solid var(--line);
       background: linear-gradient(180deg, #0d0d0d 0%, #080808 100%);
@@ -1595,7 +1644,6 @@
         <div class="modules-grid">
           <article class="module w7 reveal">
             <div class="module-head">
-              <span class="module-num">MOD-01</span>
               <span class="module-scope">práctica activa</span>
             </div>
             <h3 class="module-title">PC Checking</h3>
@@ -1607,7 +1655,6 @@
 
           <article class="module w5 reveal">
             <div class="module-head">
-              <span class="module-num">MOD-02</span>
               <span class="module-scope">práctica activa</span>
             </div>
             <h3 class="module-title">Creación de Herramientas para Screenshares</h3>
@@ -1784,16 +1831,29 @@
             </article>
           </div>
 
-          <aside class="traj-note reveal" aria-label="Nota sobre trayectoria">
-            <div class="traj-note-head">
-              <span class="file-tab">nota</span>
-              <span class="file-name">servidores.log</span>
+          <div class="traj-side">
+            <div class="skin-card reveal" aria-label="Modelo 3D de skin de Minecraft">
+              <div class="skin-card-head">
+                <span class="file-tab">skin</span>
+                <span class="file-name">ps1coseado.skin</span>
+              </div>
+              <div class="skin-card-body">
+                <canvas id="skinCanvas" class="skin-canvas" width="260" height="320" aria-label="Modelo 3D de la skin de ps1coseado" role="img"></canvas>
+                <p class="skin-hint" id="skinHint">arrastra para rotar</p>
+              </div>
             </div>
-            <div class="traj-note-body">
-              <p>Estos son los servidores en los que he estado, y en algunos de ellos sigo actualmente. Mi experiencia es amplia en servidores de la 1.20 y en servidores con el tipo de PvP Instakill (CPS altos).</p>
-              <p>Si deseas contactarme para que participe en tus servidores, eres libre de hacerlo, pero solo te pediré que seas directo y no llegues con un simple "Hola" a mi MD esperando una respuesta: <a class="inline-link" href="https://nohello.net/es/" target="_blank" rel="noopener noreferrer">nohello.net/es</a></p>
-            </div>
-          </aside>
+
+            <aside class="traj-note reveal" aria-label="Nota sobre trayectoria">
+              <div class="traj-note-head">
+                <span class="file-tab">nota</span>
+                <span class="file-name">servidores.log</span>
+              </div>
+              <div class="traj-note-body">
+                <p>Estos son los servidores en los que he estado, y en algunos de ellos sigo actualmente. Mi experiencia es amplia en servidores de la 1.20 y en servidores con el tipo de PvP Instakill (CPS altos).</p>
+                <p>Si deseas contactarme para que participe en tus servidores, eres libre de hacerlo, pero solo te pediré que seas directo y no llegues con un simple "Hola" a mi MD esperando una respuesta: <a class="inline-link" href="https://nohello.net/es/" target="_blank" rel="noopener noreferrer">nohello.net/es</a></p>
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -1805,7 +1865,6 @@
           <article class="case-file">
             <div class="case-main">
               <div class="case-top">
-                <span class="case-id">CASE-A / SSTOOL</span>
                 <span class="case-status">público</span>
               </div>
               <h3 class="case-title">SSTool</h3>
@@ -1830,7 +1889,6 @@
           <article class="case-file">
             <div class="case-main">
               <div class="case-top">
-                <span class="case-id">CASE-B / SCRIPTS</span>
                 <span class="case-status">público</span>
               </div>
               <h3 class="case-title">Scripts</h3>
@@ -2378,6 +2436,83 @@
           }, { passive: true });
         });
       }
+
+      /* ------------------------------------------------------ MINECRAFT SKIN 3D
+         Carga la skin actual de ps1coseado (se actualiza al cambiarla).
+         Modelo interactivo: arrastrar para rotar, zoom con rueda.
+         ------------------------------------------------------------- */
+      function initSkinViewer() {
+        var canvas = document.getElementById('skinCanvas');
+        if (!canvas || typeof skinview3d === 'undefined') return;
+        try {
+          var skinUrl = 'https://minotar.net/skin/ps1coseado';
+          var viewer = new skinview3d.SkinViewer({
+            canvas: canvas,
+            width: canvas.clientWidth || 260,
+            height: 320,
+            skin: skinUrl
+          });
+
+          viewer.controls.enableRotate = true;
+          viewer.controls.enableZoom = true;
+          viewer.controls.enablePan = false;
+          viewer.autoRotate = !reduceMotion;
+          viewer.autoRotateSpeed = 0.6;
+          viewer.zoom = 0.86;
+          viewer.fov = 45;
+          viewer.globalLight.intensity = 1.25;
+          viewer.cameraLight.intensity = 0.65;
+
+          if (!reduceMotion && typeof skinview3d.WalkingAnimation === 'function') {
+            viewer.animation = new skinview3d.WalkingAnimation();
+            viewer.animation.speed = 0.55;
+          }
+
+          function resizeSkin() {
+            var w = canvas.clientWidth || 260;
+            viewer.width = w;
+            viewer.height = 320;
+          }
+          window.addEventListener('resize', resizeSkin);
+          resizeSkin();
+
+          document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+              viewer.autoRotate = false;
+              if (viewer.animation) viewer.animation.paused = true;
+            } else {
+              viewer.autoRotate = !reduceMotion;
+              if (viewer.animation) viewer.animation.paused = false;
+            }
+          });
+
+          var hint = document.getElementById('skinHint');
+          if (hint) hint.textContent = reduceMotion ? 'arrastra para rotar' : 'arrastra para rotar · rueda para zoom';
+        } catch (e) {
+          var hintErr = document.getElementById('skinHint');
+          if (hintErr) hintErr.textContent = 'no se pudo cargar el modelo';
+        }
+      }
+
+      function loadSkinViewer() {
+        var canvas = document.getElementById('skinCanvas');
+        if (!canvas) return;
+        if (typeof skinview3d !== 'undefined') {
+          initSkinViewer();
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/skinview3d@3.4.1/bundles/skinview3d.bundle.js';
+        s.async = true;
+        s.onload = initSkinViewer;
+        s.onerror = function () {
+          var hint = document.getElementById('skinHint');
+          if (hint) hint.textContent = 'modelo no disponible';
+        };
+        document.head.appendChild(s);
+      }
+
+      loadSkinViewer();
 
 
     })();
