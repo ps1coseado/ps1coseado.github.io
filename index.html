@@ -711,12 +711,36 @@
     }
     .case-side {
       border-left: 1px solid var(--line);
-      padding: clamp(1rem, 2.5vw, 1.5rem);
+      padding: clamp(0.8rem, 2vw, 1rem);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 1rem;
-      min-width: 180px;
+      justify-content: flex-start;
+      gap: 0.9rem;
+      width: min(340px, 38vw);
+      min-width: 220px;
+    }
+    .case-media {
+      margin: 0;
+      border: 1px solid var(--line);
+      background: #060606;
+      overflow: hidden;
+    }
+    .case-media-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: grayscale(100%) contrast(1.08);
+      transition: filter .25s ease, transform .25s ease;
+    }
+    .case-file:hover .case-media-img {
+      filter: grayscale(0%) contrast(1.02);
+      transform: scale(1.01);
+    }
+    .case-side-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: auto;
     }
     .case-side-label {
       font-size: 0.66rem;
@@ -1055,10 +1079,11 @@
         border-left: 0;
         border-top: 1px solid var(--line);
         min-width: 0;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
       }
+      .case-media { max-width: 520px; }
       .contact-layout { grid-template-columns: minmax(0, 1fr); }
     }
 
@@ -1598,7 +1623,7 @@
             <dl class="profile-list">
               <div class="profile-row">
                 <dt class="profile-key">alias</dt>
-                <dd class="profile-val">psicoseado</dd>
+                <dd class="profile-val">callingherlate</dd>
               </div>
               <div class="profile-row">
                 <dt class="profile-key">handle</dt>
@@ -1878,11 +1903,16 @@
               </div>
             </div>
             <div class="case-side">
-              <span class="case-side-label">repositorio</span>
-              <a class="case-link" href="https://github.com/ps1coseado/SStool-Psicoseadoo" target="_blank" rel="noopener noreferrer">
-                <span>Ver en GitHub</span>
-                <span class="arrow" aria-hidden="true">-&gt;</span>
-              </a>
+              <figure class="case-media">
+                <img src="sstool.png" alt="Captura de SSTool" class="case-media-img" loading="lazy" width="970" height="540">
+              </figure>
+              <div class="case-side-meta">
+                <span class="case-side-label">repositorio</span>
+                <a class="case-link" href="https://github.com/ps1coseado/SStool-Psicoseadoo" target="_blank" rel="noopener noreferrer">
+                  <span>Ver en GitHub</span>
+                  <span class="arrow" aria-hidden="true">-&gt;</span>
+                </a>
+              </div>
             </div>
           </article>
 
@@ -1900,11 +1930,16 @@
               </div>
             </div>
             <div class="case-side">
-              <span class="case-side-label">repositorio</span>
-              <a class="case-link" href="https://github.com/ps1coseado/Psicoseado-Scripts" target="_blank" rel="noopener noreferrer">
-                <span>Ver en GitHub</span>
-                <span class="arrow" aria-hidden="true">-&gt;</span>
-              </a>
+              <figure class="case-media">
+                <img src="script-preview.svg" alt="Vista previa de un script PowerShell de Psicoseado-Scripts" class="case-media-img" loading="lazy" width="640" height="400">
+              </figure>
+              <div class="case-side-meta">
+                <span class="case-side-label">repositorio</span>
+                <a class="case-link" href="https://github.com/ps1coseado/Psicoseado-Scripts" target="_blank" rel="noopener noreferrer">
+                  <span>Ver en GitHub</span>
+                  <span class="arrow" aria-hidden="true">-&gt;</span>
+                </a>
+              </div>
             </div>
           </article>
         </div>
@@ -1964,7 +1999,7 @@
        Small discreet toggle. No welcome gate.
        ====================================================== -->
   <audio id="bg-music" preload="auto" loop>
-    <source src="vodka-kisses.mp3" type="audio/mpeg">
+    <source src="morant.mp3" type="audio/mpeg">
   </audio>
 
   <button class="music-btn" id="musicBtn" type="button" aria-label="Reproducir música" aria-pressed="false" title="Música">

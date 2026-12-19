@@ -1,0 +1,22 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#0a0a0a"/>
+  <rect x="1" y="1" width="638" height="398" fill="none" stroke="#2a2a2a"/>
+  <rect x="0" y="0" width="640" height="38" fill="#111"/>
+  <line x1="0" y1="38" x2="640" y2="38" stroke="#2a2a2a"/>
+  <circle cx="20" cy="19" r="5" fill="#333"/>
+  <circle cx="38" cy="19" r="5" fill="#333"/>
+  <circle cx="56" cy="19" r="5" fill="#333"/>
+  <text x="320" y="24" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#888" text-anchor="middle">Psicoseado-Scripts.ps1</text>
+  <g font-family="Consolas, 'Courier New', monospace" font-size="15" fill="#d8d8d8">
+    <text x="28" y="78" fill="#777"># Psicoseado Scripts - PC Checking</text>
+    <text x="28" y="108" fill="#777"># Windows artifact collection</text>
+    <text x="28" y="148"><tspan fill="#9a9a9a">$</tspan>hostn = <tspan fill="#f2f2f2">$env:COMPUTERNAME</tspan></text>
+    <text x="28" y="178"><tspan fill="#9a9a9a">$</tspan>user  = <tspan fill="#f2f2f2">$env:USERNAME</tspan></text>
+    <text x="28" y="208"><tspan fill="#9a9a9a">$</tspan>out   = <tspan fill="#f2f2f2">"C:\SS\$hostn"</tspan></text>
+    <text x="28" y="248" fill="#777"># collect basic artifacts</text>
+    <text x="28" y="278"><tspan fill="#f2f2f2">New-Item</tspan> <tspan fill="#9a9a9a">-Path</tspan> $out <tspan fill="#9a9a9a">-ItemType</tspan> Directory</text>
+    <text x="28" y="308"><tspan fill="#f2f2f2">Get-Process</tspan> <tspan fill="#9a9a9a">|</tspan> Out-File <tspan fill="#f2f2f2">"$out\processes.txt"</tspan></text>
+    <text x="28" y="338"><tspan fill="#f2f2f2">Get-Service</tspan> <tspan fill="#9a9a9a">|</tspan> Out-File <tspan fill="#f2f2f2">"$out\services.txt"</tspan></text>
+    <text x="28" y="368"><tspan fill="#f2f2f2">Write-Host</tspan> <tspan fill="#f2f2f2">"done."</tspan></text>
+  </g>
+</svg>
