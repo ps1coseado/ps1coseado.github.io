@@ -7,6 +7,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#050505">
   <title>psicoseado // forense digital</title>
+  <link rel="preload" href="minecraft-ten.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     /* ==========================================================
        TOKENS
@@ -14,11 +15,11 @@
        spacing, weight, inversion, and motion.
        ========================================================== */
     @font-face {
-      font-family: "Bricolage Grotesque";
+      font-family: "Minecraft Ten";
       font-style: normal;
-      font-weight: 800;
+      font-weight: 400;
       font-display: swap;
-      src: url("bricolage-grotesque-800.woff2") format("woff2");
+      src: url("minecraft-ten.woff2") format("woff2");
     }
     :root {
       --bg: #050505;
@@ -31,7 +32,7 @@
       --line-mid: #3a3a3a;
       --line-strong: #f2f2f2;
       --font: ui-monospace, "Cascadia Mono", "IBM Plex Mono", "JetBrains Mono", "Fira Code", Consolas, "Liberation Mono", monospace;
-      --font-display: "Bricolage Grotesque", "Arial Black", "Segoe UI", sans-serif;
+      --font-pixel: "Minecraft Ten", "Arial Black", "Segoe UI", sans-serif;
       --max: 1180px;
       --pad: clamp(1rem, 3vw, 2rem);
       --nav-h: 58px;
@@ -221,7 +222,7 @@
       letter-spacing: 0.04em;
       white-space: nowrap;
       min-width: 0;
-      flex-shrink: 0;
+      flex-shrink: 1;
     }
     .brand-mark {
       color: var(--ink-muted);
@@ -229,10 +230,12 @@
     }
     .brand-name {
       color: var(--ink);
-      font-family: var(--font-display);
+      font-family: var(--font-pixel);
       font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: -0.035em;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: 0;
+      text-transform: uppercase;
       animation: brandReveal 0.6s ease-out both;
     }
     .brand-path {
@@ -337,34 +340,58 @@
     }
     .eyebrow strong { color: var(--ink); font-weight: 600; }
     .hero-name {
-      font-family: var(--font-display);
-      font-size: clamp(3.2rem, 13vw, 6.25rem);
-      line-height: 0.88;
-      letter-spacing: -0.055em;
-      font-weight: 800;
-      text-transform: lowercase;
-      margin: 0 0 1.2rem 0;
+      font-family: var(--font-pixel);
+      font-size: clamp(2.85rem, 8vw, 6.75rem);
+      line-height: 0.82;
+      letter-spacing: 0;
+      font-weight: 400;
+      text-transform: uppercase;
+      margin: 0 0 1.35rem 0;
     }
     .hero-word {
       position: relative;
       display: inline-block;
       isolation: isolate;
+      vertical-align: top;
     }
-    .hero-word::before {
-      content: attr(data-text);
+    .hero-word-clip {
+      display: block;
+      overflow: hidden;
+      padding: 0.14em 0 0.02em;
+      margin: -0.14em 0 -0.02em;
+    }
+    .hero-word-letters {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      white-space: nowrap;
+    }
+    .hero-word-letters .hl {
+      display: inline-block;
+      animation: heroLetterRise 560ms cubic-bezier(0.16, 0.84, 0.2, 1) both;
+      animation-delay: calc(680ms + (var(--i, 0) * 42ms));
+    }
+    @keyframes heroLetterRise {
+      from { transform: translateY(135%) skewY(4deg); }
+      to   { transform: translateY(0) skewY(0); }
+    }
+    .hero-word-echo {
       position: absolute;
-      inset: 0;
-      z-index: -1;
+      left: 0;
+      top: 0;
+      z-index: 0;
       color: transparent;
-      -webkit-text-stroke: 1.25px #6a6a6a;
-      transform: translate(0.085em, 0.085em);
+      -webkit-text-stroke: 1.5px #6b6b6b;
+      transform: translate(0.055em, 0.065em);
       pointer-events: none;
       white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
       animation: echoSettle 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
     @keyframes echoSettle {
-      from { opacity: 0; transform: translate(0.17em, 0.16em); }
-      to   { opacity: 1; transform: translate(0.085em, 0.085em); }
+      from { opacity: 0; transform: translate(0.15em, 0.15em); }
+      to   { opacity: 1; transform: translate(0.055em, 0.065em); }
     }
     .hero-role {
       font-size: clamp(0.82rem, 1.6vw, 1rem);
@@ -1059,6 +1086,157 @@
     .music-btn[aria-pressed="false"] .icon-off { display: block; }
 
     /* ==========================================================
+       INTRO: identity assembled from falling blocks
+       ========================================================== */
+    html.intro-on,
+    html.intro-leaving { overflow: hidden; }
+    html.intro-on body,
+    html.intro-leaving body { overflow: hidden; }
+
+    .intro {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #050505;
+      color: var(--ink);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html.intro-on .intro,
+    html.intro-leaving .intro { display: block; }
+    .intro.is-leaving {
+      background: transparent;
+      pointer-events: none;
+    }
+    .intro-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .intro-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: clamp(1.1rem, 2.8vw, 1.9rem) clamp(1.2rem, 3.2vw, 2.2rem);
+      font-size: 0.66rem;
+      line-height: 1.5;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      pointer-events: none;
+      animation: introLabelIn 0.7s ease both;
+    }
+    .intro-kicker { color: var(--ink); }
+    .intro-meta { color: var(--ink-muted); }
+    @keyframes introLabelIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .intro-tagline {
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      top: var(--intro-tag-y, 62vh);
+      margin: 0;
+      text-align: center;
+      font-size: clamp(0.66rem, 1.05vw, 0.74rem);
+      line-height: 1.6;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #b3b3b3;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
+    .intro-tagline span {
+      color: var(--ink-muted);
+      margin: 0 0.15em;
+    }
+    .intro.is-ready .intro-tagline {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .intro-skip {
+      position: absolute;
+      right: clamp(1.1rem, 3vw, 2.2rem);
+      bottom: clamp(1.1rem, 3vw, 2.2rem);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem 0.5rem 1rem;
+      border: 1px solid #6b6b6b;
+      background: rgba(5, 5, 5, 0.72);
+      color: #c8c8c8;
+      font: inherit;
+      font-size: 0.66rem;
+      line-height: 1.4;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .intro-key {
+      font: inherit;
+      color: #ededed;
+      border: 1px solid #6b6b6b;
+      padding: 0.05rem 0.36rem;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+    }
+    .intro-skip:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #050505;
+    }
+    .intro-skip:hover .intro-key {
+      color: #050505;
+      border-color: rgba(5, 5, 5, 0.55);
+    }
+    .intro-skip:active { background: #d4d4d4; }
+    .intro-skip:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+    .intro.is-leaving .intro-top,
+    .intro.is-leaving .intro-tagline,
+    .intro.is-leaving .intro-skip {
+      opacity: 0 !important;
+      transition: opacity 0.14s ease !important;
+      pointer-events: none;
+    }
+    .intro.is-leaving .intro-tagline { transform: translateY(0) !important; }
+    @media (max-width: 600px) {
+      .intro-top { letter-spacing: 0.12em; font-size: 0.6rem; }
+      .intro-meta { display: none; }
+      .intro-tagline { letter-spacing: 0.16em; }
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .intro-key { display: none; }
+      .intro-skip { padding: 0.5rem 1rem; }
+    }
+
+    /* Hold hero choreography until the intro hands off. */
+    html.intro-on .hl,
+    html.intro-on .hero-word-echo,
+    html.intro-on .hero-left > *,
+    html.intro-on .hero-right,
+    html.intro-on .brand-name,
+    html.intro-on .brand-mark,
+    html.intro-on .brand-path {
+      animation-play-state: paused !important;
+    }
+
+    /* ==========================================================
        RESPONSIVE
        ========================================================== */
     @media (max-width: 980px) {
@@ -1066,6 +1244,7 @@
         grid-template-columns: minmax(0, 1fr);
         gap: 2rem;
       }
+      .hero-name { font-size: clamp(2.85rem, 12.5vw, 6.75rem); }
       .hero-right { max-width: 720px; }
       .about-grid { grid-template-columns: minmax(0, 1fr); }
       .log-layout { grid-template-columns: minmax(0, 1fr); }
@@ -1433,12 +1612,10 @@
     .hero-left > * {
       animation: fadeSlideUp .7s ease both;
     }
-    .hero-left > *:nth-child(1) { animation-delay: .05s; }
-    .hero-left > *:nth-child(2) { animation-delay: .14s; }
-    .hero-left > *:nth-child(3) { animation-delay: .22s; }
-    .hero-left > *:nth-child(4) { animation-delay: .30s; }
-    .hero-left > *:nth-child(5) { animation-delay: .38s; }
-    .hero-left > *:nth-child(6) { animation-delay: .46s; }
+    .hero-left > .hero-name { animation: none; }
+    .hero-left > *:nth-child(2) { animation-delay: .48s; }
+    .hero-left > *:nth-child(3) { animation-delay: .56s; }
+    .hero-left > *:nth-child(4) { animation-delay: .64s; }
     .hero-right {
       animation: fadeSlideUp .8s ease .2s both;
     }
@@ -1498,8 +1675,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .intro { display: none !important; }
       .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
       .hero-left > *, .hero-right { animation: none !important; }
+      .hl, .hero-word-echo { animation: none !important; opacity: 1 !important; }
+      .hero-word-echo { transform: translate(0.055em, 0.065em) !important; }
       .server-card, .discord-card, .server-logo, .discord-avatar { transition: none !important; }
       .status-dot { animation: none !important; }
       .bg-grid { animation: none !important; }
@@ -1507,8 +1687,75 @@
     }
 
   </style>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var locked = [];
+      var failsafe = null;
+      window.__introActive = false;
+      if (reduce) return;
+
+      root.classList.add('intro-on');
+      window.__introActive = true;
+
+      function lockPage() {
+        var selectors = ['.skip-link', '.site-nav', '#contenido', '#musicBtn'];
+        for (var i = 0; i < selectors.length; i++) {
+          var el = document.querySelector(selectors[i]);
+          if (el) {
+            el.setAttribute('inert', '');
+            locked.push(el);
+          }
+        }
+        failsafe = window.setTimeout(function () {
+          window.__introEnd();
+        }, 9000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', lockPage, { once: true });
+      } else {
+        lockPage();
+      }
+
+      window.__introEnd = function () {
+        if (!window.__introActive) return;
+        window.__introActive = false;
+        if (failsafe) {
+          window.clearTimeout(failsafe);
+          failsafe = null;
+        }
+        root.classList.remove('intro-on', 'intro-leaving');
+        for (var i = 0; i < locked.length; i++) locked[i].removeAttribute('inert');
+        locked = [];
+        var el = document.getElementById('intro');
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        try {
+          window.dispatchEvent(new Event('psico:intro-exit'));
+        } catch (err) {
+          var evt = document.createEvent('Event');
+          evt.initEvent('psico:intro-exit', true, true);
+          window.dispatchEvent(evt);
+        }
+      };
+    })();
+  </script>
 </head>
 <body>
+  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Intro: psicoseado, portafolio de forense digital">
+    <canvas class="intro-canvas" id="introCanvas" aria-hidden="true"></canvas>
+    <div class="intro-top" aria-hidden="true">
+      <span class="intro-kicker">Portafolio // Forense digital</span>
+      <span class="intro-meta">PSICOSEADO / DFIR</span>
+    </div>
+    <p class="intro-tagline" aria-hidden="true">Evidencia <span>·</span> Método <span>·</span> PC Checking</p>
+    <button class="intro-skip" id="introSkip" type="button" aria-label="Saltar intro">
+      <span>Saltar intro</span>
+      <kbd class="intro-key" aria-hidden="true">Esc</kbd>
+    </button>
+  </div>
+
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
   <!-- Subtle animated hex background (decorative) -->
@@ -1522,7 +1769,7 @@
     <div class="nav-inner">
       <a class="brand" href="#inicio" aria-label="Ir al inicio">
         <span class="brand-mark">&gt;_</span>
-        <span class="brand-name">psicoseado</span>
+        <span class="brand-name">PSICOSEADO</span>
         <span class="brand-path">/portfolio</span>
       </a>
 
@@ -1545,7 +1792,12 @@
           
 
           <h1 class="hero-name" aria-label="psicoseado">
-            <span class="hero-word" id="heroName" data-text="psicoseado" aria-hidden="true">psicoseado</span>
+            <span class="hero-word" id="heroName" aria-hidden="true">
+              <span class="hero-word-clip">
+                <span class="hero-word-letters"><span class="hl" style="--i:0">P</span><span class="hl" style="--i:1">S</span><span class="hl" style="--i:2">I</span><span class="hl" style="--i:3">C</span><span class="hl" style="--i:4">O</span><span class="hl" style="--i:5">S</span><span class="hl" style="--i:6">E</span><span class="hl" style="--i:7">A</span><span class="hl" style="--i:8">D</span><span class="hl" style="--i:9">O</span></span>
+              </span>
+              <span class="hero-word-echo" aria-hidden="true">PSICOSEADO</span>
+            </span>
           </h1>
 
           
@@ -1916,7 +2168,7 @@
               </div>
               <h3 class="case-title">Scripts</h3>
               <p class="case-desc">
-                Colección de scripts PowerShell para cubrir artefactos básicos en verificaciones por screen-share en Windows.
+                Colección de scripts .ps1 para PowerShell para cubrir artefactos básicos en screenshares en Windows. Ahora mismo el único que tengo es PsicoChecker, que fue testeado y verificado por mí. Básicamente, es un simple .ps1 que rastrea varias cosas en uno solo, como: el tiempo de inicio de los servicios importantes en una screenshare, si están encendidos o no, modificaciones a eventos importantes de la PC, logs importantes modificados, métodos de bypass básicos, grabaciones ocultas, etc. Es bastante bueno y lo recomiendo un montón.
               </p>
             </div>
             <div class="case-side">
@@ -2020,6 +2272,340 @@
       var DISCORD_ID = '822397936980721674';
 
       /* ------------------------------------------------------
+         Intro: identity assembled from falling blocks
+         ------------------------------------------------------ */
+      (function initIntro() {
+        var intro = document.getElementById('intro');
+        if (!intro || !window.__introActive) return;
+
+        var canvas = document.getElementById('introCanvas');
+        var skipBtn = document.getElementById('introSkip');
+        if (!canvas || !canvas.getContext) {
+          window.__introEnd();
+          return;
+        }
+        var ctx = canvas.getContext('2d');
+        var TEXT = 'PSICOSEADO';
+        var ROWS = 10;
+        var AUTO_MS = 2600;
+        var EXIT_MS = 780;
+        var SKIP_EXIT_MS = 440;
+        var TILE = 56;
+
+        var cols = 76;
+        var cells = [];
+        var screenW = 0, screenH = 0, cell = 10, topBase = 0, landEnd = 1700;
+        var startTime = 0, exitStart = 0;
+        var exiting = false, fastExit = false, done = false, ready = false;
+        var raf = 0, autoTimer = 0, fontTimer = 0;
+
+        function rand(n) {
+          var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+          return x - Math.floor(x);
+        }
+        function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+        function buildMask() {
+          var off = document.createElement('canvas');
+          off.width = 3200;
+          off.height = 560;
+          var ox = off.getContext('2d', { willReadFrequently: true });
+          ox.font = '400 400px "Minecraft Ten", "Arial Black", sans-serif';
+          ox.textBaseline = 'alphabetic';
+          ox.fillStyle = '#fff';
+          var tw = Math.min(off.width, Math.ceil(ox.measureText(TEXT).width) + 160);
+          ox.fillText(TEXT, 60, 440);
+          var img = ox.getImageData(0, 0, tw, off.height).data;
+          var minX = tw, maxX = -1, minY = off.height, maxY = -1;
+          for (var y = 0; y < off.height; y++) {
+            for (var x = 0; x < tw; x++) {
+              if (img[(y * tw + x) * 4 + 3] > 128) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX < minX || maxY < minY) return null;
+          var bw = maxX - minX + 1;
+          var bh = maxY - minY + 1;
+          var colW = bh / ROWS;
+          var gx = Math.round(minX + (bw - colW * Math.round(bw / colW)) / 2);
+          var gw = Math.round(bw / colW);
+          var mask = new Uint8Array(bw * bh);
+          for (var yy = 0; yy < bh; yy++) {
+            for (var xx = 0; xx < bw; xx++) {
+              if (img[((minY + yy) * tw + gx + xx) * 4 + 3] > 128) mask[yy * bw + xx] = 1;
+            }
+          }
+          var out = [];
+          for (var ry = 0; ry < ROWS; ry++) {
+            for (var rx = 0; rx < gw; rx++) {
+              var count = 0;
+              var sx = Math.max(0, Math.floor(rx * colW));
+              var ex = Math.min(bw, Math.floor((rx + 1) * colW));
+              var sy = Math.floor(ry * bh / ROWS);
+              var ey = Math.floor((ry + 1) * bh / ROWS);
+              for (var py = sy; py < ey; py++) {
+                for (var px = sx; px < ex; px++) {
+                  if (mask[py * bw + px]) count++;
+                }
+              }
+              var total = Math.max(1, (ey - sy) * (ex - sx));
+              if (count / total > 0.42) out.push({ r: ry, c: rx });
+            }
+          }
+          return { cols: gw, cells: out };
+        }
+
+        function layout() {
+          screenW = window.innerWidth;
+          screenH = window.innerHeight;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.round(screenW * dpr));
+          canvas.height = Math.max(1, Math.round(screenH * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.imageSmoothingEnabled = false;
+
+          var padX = screenW < 600 ? 18 : 40;
+          var maxW = Math.min(screenW - padX * 2, screenW < 700 ? 560 : 880);
+          var maxH = screenH * (screenW < 600 ? 0.25 : 0.31);
+          cell = Math.max(2.5, Math.min(16, Math.floor(Math.min(maxW / cols, maxH / ROWS) * 4) / 4));
+          var wordW = cols * cell;
+          var wordH = ROWS * cell;
+          var left = Math.round((screenW - wordW) / 2);
+          topBase = Math.round(screenH * (screenW < 600 ? 0.42 : 0.44) - wordH / 2);
+          var tagY = Math.min(screenH - 96, topBase + wordH + (screenW < 600 ? 34 : 44));
+          intro.style.setProperty('--intro-tag-y', tagY + 'px');
+
+          landEnd = 0;
+          for (var i = 0; i < cells.length; i++) {
+            var b = cells[i];
+            b.x = left + b.c * cell;
+            b.y = topBase + b.r * cell;
+            b.delay = b.c * 11 + rand(b.r * 31 + b.c * 17) * 95;
+            b.dur = 420 + rand(b.r * 7 + b.c * 13) * 100;
+            b.startY = b.y - (screenH + cell * 3 + rand(b.c * 5 + b.r * 23) * 150);
+            var cx = b.x + cell / 2 - screenW / 2;
+            var cy = b.y + cell / 2 - screenH / 2;
+            b.dist = Math.min(1.15, Math.hypot(cx, cy) / Math.hypot(screenW / 2, screenH / 2));
+            if (b.delay + b.dur > landEnd) landEnd = b.delay + b.dur;
+          }
+        }
+
+        function drawIntro(t) {
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#050505';
+          ctx.fillRect(0, 0, screenW, screenH);
+
+          var inset = cell >= 10 ? 1 : 0.5;
+          var i, b, q;
+
+          for (i = 0; i < cells.length; i++) {
+            b = cells[i];
+            q = clamp01((t - (b.c * 5 + rand(b.r * 3 + b.c * 29) * 50)) / 200);
+            if (q <= 0) continue;
+            ctx.globalAlpha = q * 0.95;
+            ctx.fillStyle = '#171717';
+            ctx.fillRect(b.x + 1, b.y + 1, cell - 2, cell - 2);
+          }
+
+          ctx.fillStyle = '#f2f2f2';
+          var bounceH = Math.max(1.5, cell * 0.15);
+          for (i = 0; i < cells.length; i++) {
+            b = cells[i];
+            var age = t - b.delay;
+            if (age <= 0) continue;
+            var p = age / b.dur;
+            var y;
+            if (p < 1) {
+              var e = p * p;
+              y = b.startY + (b.y - b.startY) * e;
+            } else {
+              var rest = age - b.dur;
+              if (rest < 90) {
+                q = rest / 90;
+                y = b.y - 4 * bounceH * q * (1 - q);
+              } else if (rest < 185) {
+                q = (rest - 90) / 95;
+                y = b.y - 4 * (bounceH * 0.3) * q * (1 - q);
+              } else {
+                y = b.y;
+              }
+            }
+            ctx.globalAlpha = p < 0.6 ? 0.5 + 0.5 * (p / 0.6) : 1;
+            ctx.fillRect(b.x + inset, y + inset, cell - inset * 2, cell - inset * 2);
+          }
+          ctx.globalAlpha = 1;
+
+          if (t > landEnd + 120) {
+            q = clamp01((t - landEnd - 120) / 320);
+            var ruleW = cols * cell * 0.58 * q;
+            ctx.fillStyle = '#5e5e5e';
+            ctx.fillRect(Math.round(screenW / 2 - ruleW / 2), Math.round(topBase + ROWS * cell + (screenW < 600 ? 20 : 26)), Math.round(ruleW), 1);
+          }
+        }
+
+        function drawExit(et) {
+          ctx.globalAlpha = 1;
+          ctx.clearRect(0, 0, screenW, screenH);
+          var fast = fastExit;
+          var tileWave = fast ? 150 : 300;
+          var tileDur = fast ? 190 : 300;
+          var blockWave = fast ? 120 : 260;
+          var blockDur = fast ? 260 : 380;
+          var maxDist = Math.hypot(screenW / 2, screenH / 2);
+          var r, c, x, y, dist, delay, p, e, half, inset;
+
+          ctx.fillStyle = '#050505';
+          for (y = 0; y < screenH + TILE; y += TILE) {
+            for (x = 0; x < screenW + TILE; x += TILE) {
+              dist = Math.hypot(x + TILE / 2 - screenW / 2, y + TILE / 2 - screenH / 2) / maxDist;
+              delay = dist * tileWave;
+              p = (et - delay) / tileDur;
+              if (p >= 1) continue;
+              if (p <= 0) {
+                ctx.fillRect(x - 0.5, y - 0.5, TILE + 1, TILE + 1);
+              } else {
+                e = p * p * p;
+                inset = (TILE / 2) * e;
+                ctx.fillRect(x + inset, y + inset, TILE - inset * 2 + 1, TILE - inset * 2 + 1);
+              }
+            }
+          }
+
+          ctx.fillStyle = '#f2f2f2';
+          var bInset = cell >= 10 ? 1 : 0.5;
+          for (var i = 0; i < cells.length; i++) {
+            var b = cells[i];
+            delay = b.dist * blockWave + rand(b.c * 11 + b.r * 19) * 30;
+            p = (et - delay) / blockDur;
+            if (p >= 1) continue;
+            if (p <= 0) {
+              y = b.y;
+            } else {
+              e = p * p;
+              y = b.y + e * (screenH - b.y + cell * 4);
+            }
+            ctx.fillRect(b.x + bInset, y + bInset, cell - bInset * 2, cell - bInset * 2);
+          }
+        }
+
+        function finish() {
+          if (done) return;
+          done = true;
+          window.cancelAnimationFrame(raf);
+          window.clearTimeout(autoTimer);
+          window.clearTimeout(fontTimer);
+          document.removeEventListener('keydown', onKey);
+          window.removeEventListener('resize', onResize);
+          window.__introEnd();
+        }
+
+        function frame(now) {
+          if (done) return;
+          if (!intro.isConnected || !window.__introActive) {
+            done = true;
+            window.cancelAnimationFrame(raf);
+            window.clearTimeout(autoTimer);
+            document.removeEventListener('keydown', onKey);
+            window.removeEventListener('resize', onResize);
+            return;
+          }
+          if (exiting) {
+            drawExit(now - exitStart);
+            if (now - exitStart >= (fastExit ? SKIP_EXIT_MS : EXIT_MS)) {
+              finish();
+              return;
+            }
+          } else {
+            var t = now - startTime;
+            drawIntro(t);
+            if (!ready && t >= landEnd - 10) {
+              ready = true;
+              intro.classList.add('is-ready');
+            }
+          }
+          raf = window.requestAnimationFrame(frame);
+        }
+
+        function beginExit(fast) {
+          if (exiting || done) return;
+          exiting = true;
+          fastExit = !!fast;
+          exitStart = performance.now();
+          window.clearTimeout(autoTimer);
+          intro.classList.add('is-leaving');
+          document.documentElement.classList.add('intro-leaving');
+          document.documentElement.classList.remove('intro-on');
+        }
+
+        function requestSkip() {
+          if (exiting || done) return;
+          beginExit(true);
+        }
+
+        function onKey(e) {
+          if (e.key === 'Escape' || e.key === 'Esc') {
+            e.preventDefault();
+            requestSkip();
+          }
+        }
+
+        function onResize() {
+          done = true;
+          window.cancelAnimationFrame(raf);
+          window.clearTimeout(autoTimer);
+          document.removeEventListener('keydown', onKey);
+          window.removeEventListener('resize', onResize);
+          window.__introEnd();
+        }
+
+        function startIntro() {
+          if (done) return;
+          var mask = buildMask();
+          if (!mask || !mask.cells.length) {
+            finish();
+            return;
+          }
+          cols = mask.cols;
+          cells = mask.cells;
+          landEnd = 0;
+          layout();
+          skipBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            requestSkip();
+          });
+          intro.addEventListener('click', function () { requestSkip(); });
+          document.addEventListener('keydown', onKey);
+          window.addEventListener('resize', onResize);
+          startTime = performance.now();
+          autoTimer = window.setTimeout(function () { beginExit(false); }, AUTO_MS);
+          raf = window.requestAnimationFrame(frame);
+        }
+
+        var fontReady = false;
+        function boot() {
+          if (fontReady || done) return;
+          fontReady = true;
+          startIntro();
+        }
+        if (document.fonts && document.fonts.load) {
+          fontTimer = window.setTimeout(boot, 950);
+          document.fonts.load('400 400px "Minecraft Ten"', TEXT).then(function () {
+            window.clearTimeout(fontTimer);
+            boot();
+          }, function () {
+            window.clearTimeout(fontTimer);
+            boot();
+          });
+        } else {
+          boot();
+        }
+      })();
+
+      /* ------------------------------------------------------
          Mobile nav
          ------------------------------------------------------ */
       var navToggle = document.getElementById('navToggle');
@@ -2049,49 +2635,6 @@
             navToggle.focus();
           }
         });
-      }
-
-      /* ------------------------------------------------------
-         Hero name decrypt/scramble effect
-         ------------------------------------------------------ */
-      var heroName = document.getElementById('heroName');
-      if (heroName) {
-        var finalText = heroName.getAttribute('data-text') || heroName.textContent;
-        var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*';
-
-        function scrambleReveal(el, text, duration) {
-          if (reduceMotion) {
-            el.textContent = text;
-            return;
-          }
-          var start = null;
-          var length = text.length;
-
-          function frame(ts) {
-            if (!start) start = ts;
-            var progress = Math.min((ts - start) / duration, 1);
-            var revealCount = Math.floor(progress * length);
-            var out = '';
-            for (var i = 0; i < length; i++) {
-              if (i < revealCount) {
-                out += text[i];
-              } else if (text[i] === ' ') {
-                out += ' ';
-              } else {
-                out += chars.charAt(Math.floor(Math.random() * chars.length));
-              }
-            }
-            el.textContent = out;
-            if (progress < 1) {
-              requestAnimationFrame(frame);
-            } else {
-              el.textContent = text;
-            }
-          }
-          requestAnimationFrame(frame);
-        }
-
-        scrambleReveal(heroName, finalText, 900);
       }
 
       /* ------------------------------------------------------
@@ -2137,7 +2680,13 @@
             var delay = deleting ? 28 : (charIndex >= commands[cmdIndex].length ? 90 : 48);
             window.setTimeout(typeLoop, delay);
           }
-          window.setTimeout(typeLoop, 700);
+          if (window.__introActive) {
+            window.addEventListener('psico:intro-exit', function () {
+              window.setTimeout(typeLoop, 520);
+            }, { once: true });
+          } else {
+            window.setTimeout(typeLoop, 700);
+          }
         }
       }
 
