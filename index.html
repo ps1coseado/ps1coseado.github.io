@@ -13,6 +13,13 @@
        Monochrome only. Hierarchy comes from contrast, scale,
        spacing, weight, inversion, and motion.
        ========================================================== */
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url("bricolage-grotesque-800.woff2") format("woff2");
+    }
     :root {
       --bg: #050505;
       --bg-elev: #0d0d0d;
@@ -24,6 +31,7 @@
       --line-mid: #3a3a3a;
       --line-strong: #f2f2f2;
       --font: ui-monospace, "Cascadia Mono", "IBM Plex Mono", "JetBrains Mono", "Fira Code", Consolas, "Liberation Mono", monospace;
+      --font-display: "Bricolage Grotesque", "Arial Black", "Segoe UI", sans-serif;
       --max: 1180px;
       --pad: clamp(1rem, 3vw, 2rem);
       --nav-h: 58px;
@@ -221,7 +229,10 @@
     }
     .brand-name {
       color: var(--ink);
-      font-weight: 600;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.035em;
       animation: brandReveal 0.6s ease-out both;
     }
     .brand-path {
@@ -326,21 +337,34 @@
     }
     .eyebrow strong { color: var(--ink); font-weight: 600; }
     .hero-name {
-      font-size: clamp(2.4rem, 8vw, 5.6rem);
-      line-height: 0.92;
-      letter-spacing: -0.04em;
-      font-weight: 700;
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 13vw, 6.25rem);
+      line-height: 0.88;
+      letter-spacing: -0.055em;
+      font-weight: 800;
       text-transform: lowercase;
-      margin: 0 0 1.1rem 0;
-      word-break: break-word;
+      margin: 0 0 1.2rem 0;
     }
-    .hero-name .invert {
-      background: var(--ink);
-      color: var(--bg);
-      padding: 0.02em 0.12em 0.06em;
+    .hero-word {
+      position: relative;
       display: inline-block;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
+      isolation: isolate;
+    }
+    .hero-word::before {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      color: transparent;
+      -webkit-text-stroke: 1.25px #6a6a6a;
+      transform: translate(0.085em, 0.085em);
+      pointer-events: none;
+      white-space: nowrap;
+      animation: echoSettle 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    @keyframes echoSettle {
+      from { opacity: 0; transform: translate(0.17em, 0.16em); }
+      to   { opacity: 1; transform: translate(0.085em, 0.085em); }
     }
     .hero-role {
       font-size: clamp(0.82rem, 1.6vw, 1rem);
@@ -557,13 +581,6 @@
       line-height: 1.75;
       max-width: 52ch;
     }
-    .module-foot {
-      margin-top: auto;
-      padding-top: 0.8rem;
-      font-size: 0.67rem;
-      color: #777;
-      letter-spacing: 0.08em;
-    }
 
     /* ==========================================================
        TRAJECTORY (forensic log / timeline)
@@ -694,20 +711,6 @@
       color: var(--ink-muted);
       line-height: 1.8;
       max-width: 62ch;
-      margin-bottom: 1rem;
-    }
-    .case-stack {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem 1rem;
-      font-size: 0.7rem;
-      color: #888;
-      letter-spacing: 0.06em;
-    }
-    .case-stack span::before {
-      content: "/";
-      margin-right: 0.4rem;
-      color: #555;
     }
     .case-side {
       border-left: 1px solid var(--line);
@@ -930,7 +933,6 @@
     .terminal-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 1rem;
       padding: 0.65rem 1rem;
       border-bottom: 1px solid var(--line);
@@ -1135,7 +1137,6 @@
         gap: 0.35rem;
       }
       .log-index { padding-top: 0; }
-      .hero-name { font-size: clamp(2.1rem, 12vw, 3.4rem); }
     }
 
     /* ==========================================================
@@ -1543,8 +1544,8 @@
         <div class="hero-left">
           
 
-          <h1 class="hero-name">
-            <span class="invert" id="heroName" data-text="psicoseado">psicoseado</span>
+          <h1 class="hero-name" aria-label="psicoseado">
+            <span class="hero-word" id="heroName" data-text="psicoseado" aria-hidden="true">psicoseado</span>
           </h1>
 
           
@@ -1618,7 +1619,6 @@
           <div class="profile-block reveal">
             <div class="profile-block-head">
               <span>ficha_sujeto</span>
-              <span>PF-001</span>
             </div>
             <dl class="profile-list">
               <div class="profile-row">
@@ -1675,7 +1675,6 @@
             <p class="module-desc">
               Cada día estoy aprendiendo y mejorando en el análisis de las PC de los usuarios en busca de modificaciones ilegales o programas no permitidos en los servidores. Ahora mismo estoy como Screenshare Learner en Screenshare Alliance (<a class="inline-link" href="https://discord.gg/ssa" target="_blank" rel="noopener noreferrer">discord.gg/ssa</a>).
             </p>
-            <p class="module-foot">screen-share / artefactos / evidencia</p>
           </article>
 
           <article class="module w5 reveal">
@@ -1686,7 +1685,6 @@
             <p class="module-desc">
               A veces, en mi tiempo libre, me dedico a crear scripts .ps1 y ejecutables que ayudan a un screensharer a realizar una screenshare de forma más rápida y fácil. Próximamente vendrán más proyectos míos que no parecerán completamente vibecodeados (#NoMásToolsConGUIDeMierda).
             </p>
-            <p class="module-foot">scripts / herramientas / automatización</p>
           </article>
 
 
@@ -1743,7 +1741,7 @@
               </div>
               <h3 class="server-name">OrionMC</h3>
               <div class="server-roles" aria-label="Roles">
-                <span class="role-tag">JR.MOD</span><span class="role-tag">SS VERIFY</span>
+                <span class="role-tag">SS MANAGER</span>
               </div>
             </article>
 
@@ -1839,7 +1837,7 @@
               </div>
               <h3 class="server-name">Mineback</h3>
               <div class="server-roles" aria-label="Roles">
-                <span class="role-tag">T-MOD</span><span class="role-tag">SS VERIFY</span>
+                <span class="role-tag">T-MOD</span><span class="role-tag">SS-TRAINER</span>
               </div>
             </article>
 
@@ -1896,11 +1894,6 @@
               <p class="case-desc">
                 Mi SSTool es un proyecto que llevo manteniendo principalmente desde que me inicié en las screenshares. La idea surgió al ver que existían muchísimas tools y scripts más que no se encontraban en las SSTools que se utilizaban en ese momento en las screenshares, siendo la principal de ellas la SSTool de Orbdiff. Decidí iniciar este proyecto para unir en un solo ejecutable cientos de archivos que un screensharer puede hallar útiles en una screenshare. Este proyecto está hecho con Inteligencia Artificial (vibecoding) y no me cuesta admitirlo (es OpenSource).
               </p>
-              <div class="case-stack" aria-label="Tecnologías">
-                <span>Python</span>
-                <span>JavaScript</span>
-                <span>HTML</span>
-              </div>
             </div>
             <div class="case-side">
               <figure class="case-media">
@@ -1925,9 +1918,6 @@
               <p class="case-desc">
                 Colección de scripts PowerShell para cubrir artefactos básicos en verificaciones por screen-share en Windows.
               </p>
-              <div class="case-stack" aria-label="Tecnologías">
-                <span>PowerShell</span>
-              </div>
             </div>
             <div class="case-side">
               <figure class="case-media">
@@ -1955,7 +1945,6 @@
           <div class="terminal" aria-label="Bloque de terminal con datos de contacto">
             <div class="terminal-bar">
               <span>terminal / contacto</span>
-              <span>bash</span>
             </div>
             <div class="terminal-body">
               <p class="term-line"><span class="term-prompt">$</span><span class="term-cmd">contact --psicoseado</span></p>
@@ -2115,7 +2104,7 @@
           'ls ./evidence/',
           'volatility -f memory.raw --profile=Win10',
           'sha256sum artifact.bin',
-          'status --case PF-001'
+          'status --availability'
         ];
         if (reduceMotion) {
           heroTyped.textContent = commands[0];
