@@ -787,7 +787,7 @@
       display: block;
       cursor: grab;
       touch-action: none;
-      background: #050505;
+      background: radial-gradient(circle at 50% 40%, #262626 0%, #161616 55%, #0b0b0b 100%);
       border: 1px solid var(--line);
     }
     .skin-canvas:active { cursor: grabbing; }
@@ -1956,7 +1956,7 @@
           <div class="traj-side">
             <div class="skin-card reveal" aria-label="Modelo 3D de skin de Minecraft">
               <div class="skin-card-body">
-                <canvas id="skinCanvas" class="skin-canvas" width="260" height="320" aria-label="Modelo 3D de la skin de Minecraft de Psicoseado" role="img"></canvas>
+                <canvas id="skinCanvas" class="skin-canvas" width="260" height="320" aria-label="Modelo 3D de la skin de Minecraft de callingherlate" role="img"></canvas>
                 <p class="skin-hint" id="skinHint">arrastra para rotar</p>
               </div>
             </div>
@@ -2061,9 +2061,9 @@
               <span class="contact-link-value">@ps1coseado</span>
               <span class="contact-link-arrow" aria-hidden="true">-&gt;</span>
             </a>
-            <a class="contact-link" href="https://namemc.com/profile/Psicoseado" target="_blank" rel="noopener noreferrer">
+            <a class="contact-link" href="https://namemc.com/profile/callingherlate.1" target="_blank" rel="noopener noreferrer">
               <span class="contact-link-label">NameMC</span>
-              <span class="contact-link-value">Psicoseado</span>
+              <span class="contact-link-value">callingherlate</span>
               <span class="contact-link-arrow" aria-hidden="true">-&gt;</span>
             </a>
           </div>
@@ -2857,10 +2857,10 @@
       }
 
       /* ------------------------------------------------------ MINECRAFT SKIN 3D
-         Carga la skin actual de Psicoseado por UUID (se actualiza al cambiarla).
+         Carga la skin actual de callingherlate por UUID (se actualiza al cambiarla).
          Modelo interactivo: arrastrar para rotar, zoom con rueda.
          ------------------------------------------------------------- */
-      var SKIN_UUID = 'e27349b2a0c14220a9a3b88369deab0d';
+      var SKIN_UUID = '1c46b70381f241e7aa755ca7b854b63f';
       var SKIN_URL = 'https://minotar.net/skin/' + SKIN_UUID;
       function initSkinViewer() {
         var canvas = document.getElementById('skinCanvas');
