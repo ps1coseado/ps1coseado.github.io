@@ -180,16 +180,26 @@
     }
 
     /* ==========================================================
-       HEX RAIN BACKGROUND (canvas)
+       FLOW BACKGROUND (canvas + grain overlay)
        ========================================================== */
-    #hex-rain {
+    #flow-bg {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.22;
+      opacity: 1;
+      background: #050505;
+    }
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 85% 70% at 50% 42%, transparent 42%, rgba(5, 5, 5, 0.55) 100%),
+        linear-gradient(180deg, rgba(5, 5, 5, 0.25) 0%, transparent 14%, transparent 86%, rgba(5, 5, 5, 0.35) 100%);
     }
 
     /* ==========================================================
@@ -1486,25 +1496,12 @@
     /* ------------------------------------------------------
        ANIMATED BACKGROUND ENHANCEMENT
        ------------------------------------------------------ */
-    #hex-rain {
-      opacity: 0.72;
-    }
-    .bg-grid {
-      position: fixed;
+    .bg-vignette::after {
+      content: "";
+      position: absolute;
       inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 0%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 0%, transparent 100%);
-      animation: gridDrift 24s linear infinite;
-    }
-    @keyframes gridDrift {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(56px); }
+      opacity: 0.5;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     /* extra subtle glow line on section labels */
@@ -1545,7 +1542,6 @@
       .hero-word-echo { transform: translate(0.055em, 0.065em) !important; }
       .server-card, .discord-card, .server-logo, .discord-avatar { transition: none !important; }
       .status-dot { animation: none !important; }
-      .bg-grid { animation: none !important; }
       .server-card::before { display: none; }
     }
 
@@ -1617,9 +1613,9 @@
 
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-  <!-- Subtle animated hex background (decorative) -->
-  <canvas id="hex-rain" aria-hidden="true"></canvas>
-  <div class="bg-grid" aria-hidden="true"></div>
+  <!-- Animated monochrome flow background (decorative) -->
+  <canvas id="flow-bg" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
 
   <!-- ======================================================
        NAV
@@ -2676,111 +2672,136 @@
       }
 
       /* ------------------------------------------------------
-         Subtle hex rain background (canvas)
+         Animated monochrome flow background (canvas)
          ------------------------------------------------------ */
-      var canvas = document.getElementById('hex-rain');
+      var canvas = document.getElementById('flow-bg');
       if (canvas && canvas.getContext) {
         var ctx = canvas.getContext('2d');
-        var width = 0;
-        var height = 0;
-        var columns = [];
-        var fontSize = 14;
-        var rafId = 0;
-        var lastTime = 0;
-        var interval = 65;
-        var running = false;
-
-        function resizeCanvas() {
-          var dpr = window.devicePixelRatio || 1;
-          width = window.innerWidth;
-          height = window.innerHeight;
-          canvas.width = Math.floor(width * dpr);
-          canvas.height = Math.floor(height * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          var colCount = Math.floor(width / fontSize);
-          columns = [];
-          for (var i = 0; i < colCount; i++) {
-            columns[i] = Math.floor(Math.random() * (height / fontSize));
-          }
+        var bgRaf = 0;
+        var off = document.createElement('canvas');
+        var octx = off.getContext('2d');
+        var cols = 0, rows = 0, aspect = 1, img = null, data = null;
+        var noise = new Int8Array(1024);
+        for (var ni = 0; ni < 1024; ni++) noise[ni] = Math.round((Math.random() - 0.5) * 4);
+        var running = false, lastTs = 0, t = 0, frame = 0;
+        var orbX = 0.5, orbY = 0.44, ptrX = 0.5, ptrY = 0.44;
+        var energy = 0.38, burst = 0, scrollS = 0, lastPointerAt = -1e9;
+        var reduceMotionBg = reduceMotion;
+        function resizeFlow() {
+          var w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+          cols = Math.max(80, Math.min(180, Math.round(w / 9)));
+          rows = Math.max(56, Math.min(110, Math.round(h / 9)));
+          off.width = cols; off.height = rows;
+          canvas.width = w; canvas.height = h;
+          img = octx.createImageData(cols, rows);
+          data = img.data;
+          aspect = w / h;
+          ctx.imageSmoothingEnabled = true;
+          if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+          if (!running) renderFlow(t);
         }
-
-        function randomHex() {
-          var n = Math.floor(Math.random() * 16);
-          return n.toString(16).toUpperCase();
-        }
-
-        function drawFrame(ts) {
-          if (!running) return;
-          if (ts - lastTime < interval) {
-            rafId = requestAnimationFrame(drawFrame);
-            return;
-          }
-          lastTime = ts;
-
-          ctx.fillStyle = 'rgba(5, 5, 5, 0.11)';
-          ctx.fillRect(0, 0, width, height);
-          ctx.fillStyle = '#7a7a7a';
-          ctx.font = fontSize + 'px monospace';
-
-          for (var i = 0; i < columns.length; i++) {
-            // draw fewer columns for performance/readability
-            if (i % 2 !== 0) continue;
-            var text = randomHex();
-            var x = i * fontSize;
-            var y = columns[i] * fontSize;
-            ctx.fillText(text, x, y);
-
-            if (y > height && Math.random() > 0.975) {
-              columns[i] = 0;
-            } else {
-              columns[i]++;
+        function renderFlow(tt) {
+          var sc = window.scrollY || window.pageYOffset || 0;
+          var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          scrollS += (Math.max(0, Math.min(1, sc / docH)) - scrollS) * 0.06;
+          var ox = (orbX * 2 - 1) * aspect, oy = orbY * 2 - 1;
+          var flow = tt * 0.36 + scrollS * 1.9;
+          var phase = tt * 0.31 - scrollS * 1.25;
+          var e = energy, b = burst, di = 0, dith = frame * 11;
+          for (var y = 0; y < rows; y++) {
+            var ny = (y / (rows - 1)) * 2 - 1;
+            var dy0 = ny - oy, dy2 = dy0 * dy0;
+            var rowWob = Math.sin(ny * 1.7 + phase) * 0.85;
+            for (var x = 0; x < cols; x++) {
+              var nx = ((x / (cols - 1)) * 2 - 1) * aspect;
+              var dx0 = nx - ox;
+              var d2 = dx0 * dx0 + dy2;
+              var halo = 1 / (1 + d2 * 1.9);
+              halo *= halo;
+              var w = halo * (0.20 + 0.16 * e);
+              var sx = nx + (dx0 * 0.6 - dy0 * 0.8) * w;
+              var sy = ny + (dy0 * 0.6 + dx0 * 0.8) * w;
+              var u = sy * 2.35 + sx * 0.72 + flow;
+              var v = Math.sin(sx * 2.3 + rowWob + phase * 0.7);
+              var band = 0.5 + 0.5 * Math.sin(u * 2 + v * 0.85);
+              var band2 = 0.5 + 0.5 * Math.sin(u * 4.1 - sx * 1.1 + v * 0.5 + 1.4);
+              var r = band * band, r3 = r * r * r, m = band2 * band2;
+              var g = 4 + 30 * r3 + 19 * r * r3 + (7 * r3 + 4 * r) * m;
+              var d = Math.sqrt(d2);
+              g += halo * (12 + 15 * e) * (0.72 + 0.28 * Math.sin(d * 6.2 - tt * 1.8));
+              g += halo * b * 22;
+              data[di] = g + noise[(di + dith) & 1023];
+              data[di + 1] = g + noise[(di + 131 + dith) & 1023];
+              data[di + 2] = g + noise[(di + 277 + dith) & 1023];
+              data[di + 3] = 255;
+              di += 4;
             }
           }
-          rafId = requestAnimationFrame(drawFrame);
+          octx.putImageData(img, 0, 0);
+          ctx.drawImage(off, 0, 0, cols, rows, 0, 0, canvas.width, canvas.height);
+          frame++;
         }
-
-        function startRain() {
-          if (reduceMotion) return;
+        function tick(ts) {
+          if (!running) return;
+          var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+          lastTs = ts;
+          t += dt;
+          orbX += (ptrX - orbX) * Math.min(1, dt * 4.2);
+          orbY += (ptrY - orbY) * Math.min(1, dt * 4.2);
+          burst *= Math.max(0, 1 - dt * 2.4);
+          var recent = ts - lastPointerAt < 1400;
+          energy += ((recent ? 1 : 0.36) - energy) * Math.min(1, dt * 3);
+          renderFlow(t);
+          bgRaf = requestAnimationFrame(tick);
+        }
+        function startFlow() {
           if (running) return;
-          running = true;
-          rafId = requestAnimationFrame(drawFrame);
+          running = true; lastTs = 0;
+          bgRaf = requestAnimationFrame(tick);
         }
-
-        function stopRain() {
+        function stopFlow() {
           running = false;
-          if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = 0;
-          }
+          if (bgRaf) { cancelAnimationFrame(bgRaf); bgRaf = 0; }
         }
-
-        resizeCanvas();
-        if (!reduceMotion) {
-          ctx.fillStyle = '#050505';
-          ctx.fillRect(0, 0, width, height);
-          startRain();
-        } else {
-          ctx.clearRect(0, 0, width, height);
+        function onPointer(e) {
+          if (reduceMotionBg) return;
+          ptrX = Math.max(0, Math.min(1, e.clientX / window.innerWidth));
+          ptrY = Math.max(0, Math.min(1, e.clientY / window.innerHeight));
+          lastPointerAt = performance.now();
+          burst = Math.min(1, burst + 0.16);
         }
+        window.addEventListener('pointermove', onPointer, { passive: true });
+        window.addEventListener('pointerdown', function (e) {
+          onPointer(e); burst = 1;
+        }, { passive: true });
+        window.addEventListener('scroll', function () {
+          if (reduceMotionBg) return;
+          burst = Math.max(burst, 0.5);
+          lastPointerAt = performance.now();
+        }, { passive: true });
+        resizeFlow();
+        if (!reduceMotionBg) startFlow();
 
-        var resizeTimer = 0;
+        var bgResizeTimer = 0;
         window.addEventListener('resize', function () {
-          window.clearTimeout(resizeTimer);
-          resizeTimer = window.setTimeout(function () {
-            var wasRunning = running;
-            stopRain();
-            resizeCanvas();
-            if (!reduceMotion && wasRunning) startRain();
-          }, 120);
+          window.clearTimeout(bgResizeTimer);
+          bgResizeTimer = window.setTimeout(resizeFlow, 120);
         });
-
         document.addEventListener('visibilitychange', function () {
-          if (document.hidden) {
-            stopRain();
-          } else if (!reduceMotion) {
-            startRain();
-          }
+          if (document.hidden) stopFlow();
+          else if (!reduceMotionBg) startFlow();
         });
+        if (window.matchMedia) {
+          var bgMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+          var onMq = function () {
+            reduceMotionBg = bgMq.matches;
+            if (reduceMotionBg) {
+              stopFlow(); t = 0; orbX = 0.5; orbY = 0.44; burst = 0; energy = 0.38; renderFlow(0);
+            } else if (!running) startFlow();
+          };
+          if (bgMq.addEventListener) bgMq.addEventListener('change', onMq);
+          else if (bgMq.addListener) bgMq.addListener(onMq);
+        }
       }
 
       /* ------------------------------------------------------
